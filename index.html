@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Safar Hourly Invoice Maker</title>
+<title>Safar Invoice Maker (Days/Hours)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -30,6 +30,7 @@ h1{font-size:1.75rem;font-weight:800}
 h2{font-size:1.08rem;font-weight:700}
 p{margin:0}
 .lede{color:var(--muted);max-width:62ch}
+.payNote{max-width:62ch;margin-top:4px;padding:10px 12px;border-left:4px solid var(--gold);background:var(--surface);border-radius:6px;font-size:.95rem}
 .eyebrow{font-family:var(--f-display);font-size:.72rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold)}
 .cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 @media (min-width:980px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.previewCol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}}
@@ -39,10 +40,11 @@ p{margin:0}
 .hint{font-size:.85rem;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 label.f{display:grid;gap:4px;font-weight:600;font-size:.88rem;min-width:0}
-input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:84px}
 input.num{text-align:right;font-variant-numeric:tabular-nums}
-input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+select{cursor:pointer}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[aria-invalid="true"]{border-color:var(--bad)}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;font-weight:600}
 button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -65,12 +67,17 @@ button:disabled{opacity:.55;cursor:default}
 .item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .itemNo{font-family:var(--f-display);font-weight:700;font-size:.9rem;color:var(--accent);padding-top:10px;white-space:nowrap}
 .itemBody{display:grid;gap:8px;min-width:0}
+.itemTop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.itemTop select{width:auto;font-weight:600}
+@media (max-width:520px){.itemTop{grid-template-columns:minmax(0,1fr)}.itemTop select{width:100%}}
 .itemNums{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:end}
+.itemNums.days{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) auto}
+.sheet .sub{display:block;color:#627074;font-size:1.55cqw;margin-top:.3cqw}
 .itemNums label{font-size:.75rem;font-weight:600;color:var(--muted);display:grid;gap:2px;min-width:0}
 .amtBox{display:grid;gap:0;text-align:right;min-width:0}
 .amtBox .lab{font-size:.75rem;font-weight:600;color:var(--muted)}
 .amt{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.05rem}
-.billed{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.billed{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .billed.warn{color:var(--bad)}
 .rm{width:36px;height:38px;padding:0;font-size:18px;line-height:1}
 .totalRow{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px;gap:10px}
@@ -100,6 +107,7 @@ button:disabled{opacity:.55;cursor:default}
 .sheet tbody tr:nth-child(even) td{background:#f8fbfa}
 .sheet td.n{color:#627074;font-size:1.68cqw}
 .sheet .r{text-align:right}
+.sheet td.r{white-space:nowrap;overflow-wrap:normal}
 .sheet td.a{font-weight:700}
 .sheet .round{font-size:1.5cqw;color:#8a9699;font-style:italic;margin-top:1.2cqw}
 .sheet .foot{position:absolute;left:7.62cqw;right:7.62cqw;bottom:7.62cqw;height:21.9cqw;display:grid;grid-template-columns:108fr 70fr}
@@ -135,9 +143,10 @@ button:disabled{opacity:.55;cursor:default}
 
 <div class="wrap">
   <header>
-    <div class="eyebrow">Safar Academy Trust · Hourly staff</div>
-    <h1>Hourly invoice maker</h1>
-    <p class="lede">Enter your hourly rate once, then add each piece of work in hours and minutes. Time is rounded to the nearest 15 minutes and the amount is worked out for you. Download the PDF and email it to Safar Payroll - <b style="color:var(--ink);user-select:all">payroll@safaracademy.org</b></p>
+    <div class="eyebrow">Safar Academy Trust</div>
+    <h1>Invoice Maker (Days/Hours)</h1>
+    <p class="lede">Enter your hourly rate once, then add each piece of work. For each line choose <b>Hours</b> (hours × rate) or <b>Days × hours</b> (days × hours per day × rate). Time is rounded to the nearest 15 minutes and the amount is worked out for you. Download the PDF and email it to Safar Payroll - <b style="color:var(--ink);user-select:all">payroll@safaracademy.org</b></p>
+    <p class="payNote"><b>Please note:</b> all invoices are paid on the last working day of the month.</p>
   </header>
 
   <div class="cols">
@@ -152,7 +161,7 @@ button:disabled{opacity:.55;cursor:default}
       </section>
 
       <section class="panel" aria-labelledby="h3">
-        <div class="panelHead"><h2 id="h3">Hours worked</h2><span class="hint">One line per day or task</span></div>
+        <div class="panelHead"><h2 id="h3">Time worked</h2><span class="hint">One line per day or task</span></div>
         <div class="rateRow">
           <label class="f">Hourly rate<span class="money"><input class="num" id="rate" type="text" inputmode="decimal" placeholder="0.00"></span></label>
           <span class="hint">Remembered for next time.</span>
@@ -208,15 +217,21 @@ const gbp=n=>"£"+pennies(n).toLocaleString("en-GB",{minimumFractionDigits:2,max
 const num=v=>{ const n=parseFloat(String(v??"").replace(/[£,\s]/g,"")); return isFinite(n)&&n>0?n:0; };
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const today=iso(new Date());
-const blankItem=()=>({desc:"",h:"",m:""});
+const blankItem=(mode)=>({mode:mode||"hours",desc:"",d:"",h:"",m:""});
 
-/* time: what he typed -> minutes, rounded to the nearest 15 (7.5 rounds up) */
-const rawMin=it=>Math.round(num(it.h)*60+num(it.m));
-const billMin=it=>Math.round(rawMin(it)/15)*15;
+/* time: what they typed -> minutes, rounded to the nearest 15 (7.5 rounds up).
+   "hours" lines: hours × rate.  "days" lines: days × (hours per day, rounded) × rate. */
+const isDays=it=>it.mode==="days";
+const rawMin=it=>Math.round(num(it.h)*60+(isDays(it)?0:num(it.m)));  // per line, or per day for "days" lines (hours only)
+const dayMin=it=>Math.round(rawMin(it)/15)*15;               // rounded time (per day for "days" lines)
+const dayCount=it=>isDays(it)?num(it.d):1;
+const wholeDays=it=>!isDays(it)||Number.isInteger(num(it.d));
+const billMin=it=>Math.round(dayCount(it)*dayMin(it));
+const daysLabel=it=>{ const n=num(it.d); return `${n} day${n===1?"":"s"} × ${hm(dayMin(it))} per day`; };
 const hm=min=>{ const h=Math.floor(min/60), m=min%60; return h&&m?`${h}h ${m}m`:h?`${h}h`:`${m}m`; };
 const hrs=min=>(min/60).toFixed(2).replace(/\.?0+$/,"");
 
-let S={supName:"Abeer Al-Furqan LTD",supAddr:"36 Rosegarth Walk\nNottingham\nNG6 0LY",invNo:"29",invDate:today,dueDate:addDays(today,6),rate:"",items:[blankItem()],accName:"Abeer Al-Furqan LTD",accNo:"30455411",sortCode:"04-06-05",explain:""};
+let S={supName:"",supAddr:"",invNo:"",invDate:today,dueDate:addDays(today,6),rate:"",items:[blankItem()],accName:"",accNo:"",sortCode:"",explain:""};
 try{
   const saved=JSON.parse(localStorage.getItem(KEY)||"null");
   if(saved) S=Object.assign(S,saved);
@@ -226,6 +241,7 @@ try{
   }
 }catch(e){}
 if(!Array.isArray(S.items)||!S.items.length||!("h" in S.items[0])) S.items=[blankItem()];
+S.items.forEach(it=>{ if(it.mode!=="days") it.mode="hours"; if(!("d" in it)) it.d=""; });
 const persist=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
 
 function setStatus(m,k){ const el=$("status"); el.textContent=m; el.className="status"+(k?" "+k:""); }
@@ -233,7 +249,8 @@ const rate=()=>num(S.rate);
 const amount=it=>pennies(billMin(it)/60*rate());
 const total=()=>S.items.reduce((s,it)=>s+amount(it),0);
 const totalMin=()=>S.items.reduce((s,it)=>s+billMin(it),0);
-const filled=()=>S.items.filter(it=>it.desc.trim()||rawMin(it));
+const used=it=>it.desc.trim()||rawMin(it)||(isDays(it)&&num(it.d));
+const filled=()=>S.items.filter(used);
 
 /* fields */
 const FIELDS=["supName","supAddr","invNo","invDate","dueDate","rate","accName","accNo","sortCode","explain"];
@@ -249,7 +266,17 @@ function bind(){
 
 /* items */
 function billedText(it){
-  const raw=rawMin(it), b=billMin(it);
+  const raw=rawMin(it), b=dayMin(it);
+  if(isDays(it)){
+    const n=num(it.d);
+    if(!n && !raw) return {t:"Enter days and hours per day",w:false};
+    if(!n) return {t:"Enter the number of days",w:true};
+    if(!wholeDays(it)) return {t:"Whole days only. Use Hours for part days",w:true};
+    if(!raw) return {t:"Enter hours per day",w:true};
+    if(!b) return {t:"Under 8 min a day rounds to 0",w:true};
+    const per=raw===b?hm(b):`${hm(raw)} → ${hm(b)}`;
+    return {t:`${n} day${n===1?"":"s"} × ${per} = ${hm(billMin(it))} billed`,w:false};
+  }
   if(!raw) return {t:"Enter the time",w:false};
   if(!b) return {t:"Under 8 min rounds to 0",w:true};
   return {t:raw===b?`${hm(b)} billed`:`${hm(raw)} → ${hm(b)} billed`,w:false};
@@ -268,35 +295,44 @@ function refreshAmounts(){ S.items.forEach((_,i)=>refreshItem(i)); refreshTotals
 function renderItems(){
   const box=$("items"); box.innerHTML="";
   S.items.forEach((it,i)=>{
-    const row=document.createElement("div"); row.className="item";
+    const row=document.createElement("div"); row.className="item"; const D=isDays(it);
     row.innerHTML=`<div class="itemNo">Line ${i+1}</div>
       <div class="itemBody">
-        <input type="text" id="desc-${i}" placeholder="e.g. Admin work, Monday 16th November 2026" value="${esc(it.desc)}" aria-label="Line ${i+1} description">
-        <div class="itemNums">
-          <label>Hours<input class="num" id="h-${i}" type="text" inputmode="numeric" placeholder="0" value="${esc(it.h)}"></label>
-          <label>Minutes<input class="num" id="m-${i}" type="text" inputmode="numeric" placeholder="0" value="${esc(it.m)}"></label>
+        <div class="itemTop">
+          <input type="text" id="desc-${i}" placeholder="${D?"e.g. Exam invigilation, 16th–18th November 2026":"e.g. Admin work, Monday 16th November 2026"}" value="${esc(it.desc)}" aria-label="Line ${i+1} description">
+          <select id="mode-${i}" aria-label="Line ${i+1} billed by">
+            <option value="hours"${D?"":" selected"}>Hours</option>
+            <option value="days"${D?" selected":""}>Days × hours</option>
+          </select>
+        </div>
+        <div class="itemNums${D?" days":""}">
+          ${D?`<label>Days<input class="num" id="d-${i}" type="text" inputmode="numeric" placeholder="0" value="${esc(it.d)}"></label>`:""}
+          <label>${D?"Hours per day":"Hours"}<input class="num" id="h-${i}" type="text" inputmode="${D?"decimal":"numeric"}" placeholder="${D?"e.g. 7.5":"0"}" value="${esc(it.h)}"></label>
+          ${D?"":`<label>Minutes<input class="num" id="m-${i}" type="text" inputmode="numeric" placeholder="0" value="${esc(it.m)}"></label>`}
           <div class="amtBox"><span class="lab">Amount</span><span class="amt" id="amt-${i}"></span><span class="billed" id="billed-${i}"></span></div>
           <button type="button" class="rm ghost" aria-label="Remove line ${i+1}" ${S.items.length<2?"disabled":""}>×</button>
         </div>
       </div>`;
     const upd=()=>{ refreshItem(i); refreshTotals(); persist(); preview(); };
     row.querySelector("#desc-"+i).oninput=e=>{ it.desc=e.target.value; e.target.removeAttribute("aria-invalid"); upd(); };
-    row.querySelector("#h-"+i).oninput=e=>{ it.h=e.target.value; e.target.removeAttribute("aria-invalid"); $("m-"+i).removeAttribute("aria-invalid"); upd(); };
-    row.querySelector("#m-"+i).oninput=e=>{ it.m=e.target.value; e.target.removeAttribute("aria-invalid"); $("h-"+i).removeAttribute("aria-invalid"); upd(); };
+    row.querySelector("#h-"+i).oninput=e=>{ it.h=e.target.value; e.target.removeAttribute("aria-invalid"); $("m-"+i)?.removeAttribute("aria-invalid"); upd(); };
+    if(!D) row.querySelector("#m-"+i).oninput=e=>{ it.m=e.target.value; e.target.removeAttribute("aria-invalid"); $("h-"+i).removeAttribute("aria-invalid"); upd(); };
+    if(D) row.querySelector("#d-"+i).oninput=e=>{ it.d=e.target.value; e.target.removeAttribute("aria-invalid"); upd(); };
+    row.querySelector("#mode-"+i).onchange=e=>{ it.mode=e.target.value; persist(); renderItems(); preview(); const f=$((it.mode==="days"?"d-":"h-")+i); if(f) f.focus(); };
     row.querySelector(".rm").onclick=()=>{ S.items.splice(i,1); persist(); renderItems(); preview(); };
     box.appendChild(row);
   });
   refreshAmounts();
 }
 $("addItem").onclick=()=>{
-  S.items.push(blankItem());
+  S.items.push(blankItem(S.items[S.items.length-1]?.mode)); // new lines follow the last line's choice
   persist(); renderItems(); preview(); $("desc-"+(S.items.length-1)).focus();
 };
 
 /* preview */
 function preview(){
   $("fixedName").textContent=S.supName||"Invoice from & bank details";
-  $("fixedSub").textContent=(S.accNo&&S.sortCode)?"Saved. Only open this if something has changed.":"Add your bank details";
+  $("fixedSub").textContent=(S.accNo&&S.sortCode)?"Saved. Only open this if something has changed.":"Add your name, address and bank details. They're remembered for next time.";
   const its=S.items; const show=its.slice(0,7);
   const addr=(S.supAddr||"").split("\n").map(s=>s.trim()).filter(Boolean);
   const tm=totalMin();
@@ -311,7 +347,7 @@ function preview(){
       <div><span class="lbl">DUE DATE</span><span>${uk(S.dueDate)||"—"}</span></div>
     </div>
     <div class="tbl"><table><thead><tr><th style="width:11%">ITEM</th><th>DESCRIPTION</th><th class="r" style="width:13%">TIME</th><th class="r" style="width:13%">RATE/HR</th><th class="r" style="width:15%">AMOUNT</th></tr></thead>
-    <tbody>${show.map((it,i)=>`<tr><td class="n">Item ${i+1}</td><td>${esc(it.desc)||'<span class="more">Description</span>'}</td><td class="r">${hm(billMin(it))}</td><td class="r">${gbp(rate())}</td><td class="r a">${gbp(amount(it))}</td></tr>`).join("")}
+    <tbody>${show.map((it,i)=>`<tr><td class="n">Item ${i+1}</td><td>${esc(it.desc)||'<span class="more">Description</span>'}${isDays(it)&&num(it.d)?`<span class="sub">${esc(daysLabel(it))}</span>`:""}</td><td class="r">${hm(billMin(it))}</td><td class="r">${gbp(rate())}</td><td class="r a">${gbp(amount(it))}</td></tr>`).join("")}
     ${its.length>show.length?`<tr><td></td><td class="more">+ ${its.length-show.length} more line${its.length-show.length>1?"s":""} in the PDF</td><td></td><td></td><td></td></tr>`:""}</tbody></table>
     <div class="round">Time rounded to the nearest 15 minutes.</div></div>
     <div class="foot"><div class="l"><div class="lbl">PAYMENT DETAILS</div>
@@ -358,7 +394,8 @@ function buildPdf(){
   const header=y=>{ doc.setFillColor(...TEAL); doc.rect(IL,y,IR-IL,9,"F"); col([255,255,255]); font(8.5,true);
     doc.text("ITEM",X.item,y+6); doc.text("DESCRIPTION",X.desc,y+6); doc.text("TIME",X.time,y+6,{align:"right"}); doc.text("RATE/HR",X.rate,y+6,{align:"right"}); doc.text("AMOUNT",X.amt,y+6,{align:"right"}); return y+9; };
   const LH=11*0.3528*1.4;
-  const rows=its.map((it,i)=>{ font(11,false); const d=doc.splitTextToSize(it.desc||"",72); return {it,i,d,h:Math.max(11.5,LH*d.length+6)}; });
+  const SLH=9.5*0.3528*1.4;
+  const rows=its.map((it,i)=>{ font(11,false); const d=doc.splitTextToSize(it.desc||"",72); const sub=isDays(it)?daysLabel(it):""; return {it,i,d,sub,h:Math.max(11.5,LH*d.length+(sub?SLH+0.6:0)+6)}; });
   const limit=FOOT_TOP-8;
   let y=header(114);
   rows.forEach((r,k)=>{
@@ -367,6 +404,7 @@ function buildPdf(){
     const ty=y+7.3;
     col(MUTED); font(10,false); doc.text(`Item ${r.i+1}`,X.item,ty);
     col(INK); font(11,false); doc.text(r.d,X.desc,ty,{lineHeightFactor:1.4});
+    if(r.sub){ col(MUTED); font(9.5,false); doc.text(r.sub,X.desc,ty+LH*r.d.length+0.6); col(INK); font(11,false); }
     doc.text(hm(billMin(r.it)),X.time,ty,{align:"right"});
     doc.text(gbp(rate()),X.rate,ty,{align:"right"});
     font(11,true); doc.text(gbp(amount(r.it)),X.amt,ty,{align:"right"});
@@ -401,9 +439,11 @@ function validate(){
   if(!rate()){ miss.push("hourly rate"); flag("rate"); }
   if(!filled().length){ miss.push("at least one line"); flag("desc-0"); }
   S.items.forEach((it,i)=>{
-    const used=it.desc.trim()||rawMin(it);
-    if(used && !it.desc.trim()){ miss.push(`line ${i+1} description`); flag("desc-"+i); }
-    if(it.desc.trim() && !billMin(it)){ miss.push(`line ${i+1} time`); flag("h-"+i); flag("m-"+i); }
+    if(used(it) && !it.desc.trim()){ miss.push(`line ${i+1} description`); flag("desc-"+i); }
+    if(!used(it)) return;
+    if(isDays(it) && !num(it.d)){ miss.push(`line ${i+1} number of days`); flag("d-"+i); }
+    else if(!wholeDays(it)){ miss.push(`line ${i+1} whole days (use Hours for part days)`); flag("d-"+i); }
+    if(!dayMin(it)){ miss.push(`line ${i+1} ${isDays(it)?"hours per day":"time"}`); flag("h-"+i); flag("m-"+i); }
   });
   if(!S.accName.trim()){ miss.push("account name"); flag("accName"); }
   if(S.accNo.length!==8){ miss.push("8-digit account number"); flag("accNo"); }
@@ -503,6 +543,7 @@ function resetUI(afterSave){
 }
 
 function boot(){ bind(); renderItems(); preview(); resetUI(false); }
+if(!(S.supName.trim()&&S.accNo&&S.sortCode)) $("fixedBox").open=true; // first visit: show the details to fill in
 boot();
 if(window.claude && window.claude.use){ window.claude.use("downloads").then(d=>{ downloads=d; }).catch(()=>{}); }
 })();
