@@ -307,7 +307,7 @@ function renderItems(){
         </div>
         <div class="itemNums${D?" days":""}">
           ${D?`<label>Days<input class="num" id="d-${i}" type="text" inputmode="numeric" placeholder="0" value="${esc(it.d)}"></label>`:""}
-          <label>${D?"Hours per day":"Hours"}<input class="num" id="h-${i}" type="text" inputmode="${D?"decimal":"numeric"}" placeholder="${D?"e.g. 7.5":"0"}" value="${esc(it.h)}"></label>
+          <label>${D?"Hours per day":"Hours"}<input class="num" id="h-${i}" type="text" inputmode="${D?"decimal":"numeric"}" placeholder="${D?"e.g. 4 or 3.75 hrs":"0"}" value="${esc(it.h)}"></label>
           ${D?"":`<label>Minutes<input class="num" id="m-${i}" type="text" inputmode="numeric" placeholder="0" value="${esc(it.m)}"></label>`}
           <div class="amtBox"><span class="lab">Amount</span><span class="amt" id="amt-${i}"></span><span class="billed" id="billed-${i}"></span></div>
           <button type="button" class="rm ghost" aria-label="Remove line ${i+1}" ${S.items.length<2?"disabled":""}>×</button>
